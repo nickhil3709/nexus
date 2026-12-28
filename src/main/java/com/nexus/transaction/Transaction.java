@@ -79,4 +79,12 @@ public class Transaction {
     public TransactionStatus getStatus() { return status; }
 
     public Instant getCreatedAt() { return createdAt; }
+
+    public boolean matches(CreateTransactionRequest request) {
+        return sourceAccount.equals(request.sourceAccount())
+                && destinationAccount.equals(request.destinationAccount())
+                && amount.compareTo(request.amount()) == 0
+                && currency.equals(request.currency())
+                && transactionType.equals(request.transactionType());
+    }
 }
