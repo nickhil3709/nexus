@@ -1,0 +1,82 @@
+package com.nexus.transaction;
+
+import com.nexus.system.SourceSystem;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+
+@Entity
+@Table(name = "transactions")
+public class Transaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "source_system_id", nullable = false)
+    private SourceSystem sourceSystem;
+
+    @Column(nullable = false, length = 100)
+    private String referenceId;
+
+    @Column(nullable = false, length = 34)
+    private String sourceAccount;
+
+    @Column(nullable = false, length = 34)
+    private String destinationAccount;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal amount;
+
+    @Column(nullable = false, length = 3)
+    private String currency;
+
+    @Column(nullable = false, length = 20)
+    private String transactionType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private TransactionStatus status;
+
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    protected Transaction() {
+        // Required by Hibernate
+    }
+
+    public Transaction(SourceSystem sourceSystem, String referenceId, String sourceAccount,
+                       String destinationAccount, BigDecimal amount, String currency,
+                       String transactionType) {
+        this.sourceSystem = sourceSystem;
+        this.referenceId = referenceId;
+        this.sourceAccount = sourceAccount;
+        this.destinationAccount = destinationAccount;
+        this.amount = amount;
+        this.currency = currency;
+        this.transactionType = transactionType;
+        this.status = TransactionStatus.RECEIVED;
+        this.createdAt = Instant.now();
+    }
+
+    public Long getId() { return id; }
+
+    public SourceSystem getSourceSystem() { return sourceSystem; }
+
+    public String getReferenceId() { return referenceId; }
+
+    public String getSourceAccount() { return sourceAccount; }
+
+    public String getDestinationAccount() { return destinationAccount; }
+
+    public BigDecimal getAmount() { return amount; }
+
+    public String getCurrency() { return currency; }
+
+    public String getTransactionType() { return transactionType; }
+
+    public TransactionStatus getStatus() { return status; }
+
+    public Instant getCreatedAt() { return createdAt; }
+}

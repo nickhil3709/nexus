@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: nexus
+  datasource:
+    url: jdbc:postgresql://localhost:5432/nexus
+    username: nexus
+    password: ${DB_PASSWORD:nexus_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoint:
+    health:
+      show-details: always
