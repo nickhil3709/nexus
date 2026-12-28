@@ -43,7 +43,7 @@ public class Transaction {
     private Instant createdAt;
 
     protected Transaction() {
-        // Required by Hibernate
+
     }
 
     public Transaction(SourceSystem sourceSystem, String referenceId, String sourceAccount,

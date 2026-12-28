@@ -17,8 +17,8 @@ public class TransactionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public TransactionResponse create(@RequestHeader("X-Source-System") String sourceSystemCode,TransactionResponse transactionResponse, @Valid @RequestBody CreateTransactionRequest request) {
-        // one line: call the service
+    public TransactionResponse create(@RequestHeader("X-Source-System") String sourceSystemCode,@Valid @RequestBody CreateTransactionRequest request) {
+
         return transactionService.create(sourceSystemCode,request);
     }
 }
