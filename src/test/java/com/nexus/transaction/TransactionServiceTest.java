@@ -3,6 +3,8 @@ package com.nexus.transaction;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.*;
+
+import com.nexus.outbox.OutboxEventRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,9 +19,13 @@ class TransactionServiceTest {
     @Autowired
     TransactionService service;
 
+    @Autowired
+    private OutboxEventRepository outboxEventRepository;
+
     @Test
     void sameRequestAtTheSameTimeCreatesOneTransaction() throws Exception {
-        var request = new CreateTransactionRequest("TEST-" + UUID.randomUUID(),
+        String referenceId = "TEST-" + UUID.randomUUID();
+        var request = new CreateTransactionRequest(referenceId,
                 "1234567890", "9876543210", new BigDecimal("2500.00"), "INR", "NEFT");
         var start = new CountDownLatch(1);
         List<Future<TransactionResponse>> results = new ArrayList<>();
@@ -39,6 +45,7 @@ class TransactionServiceTest {
               ids.add(tr.get().transactionId());
           }
                assertEquals(1,ids.size());
+               assertEquals(1L,outboxEventRepository.countByTransactionReferenceId(referenceId));
     }
 
     @Test
