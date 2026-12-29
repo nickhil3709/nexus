@@ -1,0 +1,42 @@
+package com.nexus.transaction;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+
+@SpringBootTest
+class TransactionServiceTest {
+
+    @Autowired
+    TransactionService service;
+
+    @Test
+    void sameRequestAtTheSameTimeCreatesOneTransaction() throws Exception {
+        var request = new CreateTransactionRequest("TEST-" + UUID.randomUUID(),
+                "1234567890", "9876543210", new BigDecimal("2500.00"), "INR", "NEFT");
+        var start = new CountDownLatch(1);
+        List<Future<TransactionResponse>> results = new ArrayList<>();
+
+        try (var pool = Executors.newFixedThreadPool(10)) {
+            for (int i = 0; i < 10; i++) {
+                results.add(pool.submit(() -> {
+                    start.await();
+                    return service.create("MOBILE_BANKING", request);
+                }));
+            }
+            start.countDown();
+        }
+
+        Set<Long> ids = new HashSet<>();
+          for(Future<TransactionResponse> tr : results){
+              ids.add(tr.get().transactionId());
+          }
+               assertEquals(1,ids.size());
+    }
+}
