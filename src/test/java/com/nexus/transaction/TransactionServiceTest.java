@@ -1,13 +1,14 @@
 package com.nexus.transaction;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 @SpringBootTest
@@ -38,5 +39,20 @@ class TransactionServiceTest {
               ids.add(tr.get().transactionId());
           }
                assertEquals(1,ids.size());
+    }
+
+    @Test
+    void sameReferenceWithDifferentAmountIsRejected() {
+        String referenceId = "TEST-" + UUID.randomUUID();
+        var first = new CreateTransactionRequest(referenceId,
+                "1234567890", "9876543210", new BigDecimal("2500.00"), "INR", "NEFT");
+
+        var second = new CreateTransactionRequest(referenceId,"1234567890", "9876543210", new BigDecimal("9000.00"), "INR", "NEFT");
+
+        service.create("MOBILE_BANKING", first);
+
+        var error = assertThrows(ResponseStatusException.class,
+                () -> service.create("MOBILE_BANKING", second));
+        assertEquals(HttpStatus.CONFLICT,error.getStatusCode());
     }
 }

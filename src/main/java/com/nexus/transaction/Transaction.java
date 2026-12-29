@@ -87,4 +87,12 @@ public class Transaction {
                 && currency.equals(request.currency())
                 && transactionType.equals(request.transactionType());
     }
+
+    public void changeStatus(TransactionStatus next){
+        if(!status.canMoveTo(next)){
+            throw new IllegalStateException("Cannot move from " + status + " to " + next);
+        }
+        status = next;
+
+    }
 }
