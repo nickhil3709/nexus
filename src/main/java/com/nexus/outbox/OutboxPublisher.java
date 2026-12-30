@@ -16,7 +16,7 @@ public class OutboxPublisher {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     public OutboxPublisher(OutboxEventRepository outboxEventRepository,
-                           KafkaTemplate<String,String>kafkaTemplate){
+                           KafkaTemplate<String, String> kafkaTemplate) {
         this.outboxEventRepository = outboxEventRepository;
         this.kafkaTemplate = kafkaTemplate;
     }

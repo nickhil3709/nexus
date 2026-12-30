@@ -1,6 +1,11 @@
 spring:
   application:
     name: nexus
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: nexus-worker
+      auto-offset-reset: earliest
   datasource:
     url: jdbc:postgresql://localhost:5432/nexus
     username: nexus

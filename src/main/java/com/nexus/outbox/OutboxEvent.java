@@ -2,6 +2,7 @@ package com.nexus.outbox;
 
 import com.nexus.transaction.Transaction;
 import jakarta.persistence.*;
+
 import java.time.Instant;
 
 @Entity
@@ -28,7 +29,8 @@ public class OutboxEvent {
     @Column(name = "sent_at")
     private Instant sentAt;
 
-    protected OutboxEvent() {}
+    protected OutboxEvent() {
+    }
 
     public OutboxEvent(Transaction transaction, String eventType, String payload) {
         this.transaction = transaction;

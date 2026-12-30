@@ -10,13 +10,13 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class TransactionWriter {
 
-     private final TransactionRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
 
     public TransactionWriter(TransactionRepository transactionRepository,
                              OutboxEventRepository outboxEventRepository,
-                             ObjectMapper objectMapper){
+                             ObjectMapper objectMapper) {
         this.transactionRepository = transactionRepository;
         this.outboxEventRepository = outboxEventRepository;
         this.objectMapper = objectMapper;
@@ -28,9 +28,9 @@ public class TransactionWriter {
 
         Transaction saved = transactionRepository.save(transaction);
 
-        TransactionReceivedEvent receivedEvent = new TransactionReceivedEvent(saved.getId(),saved.getReferenceId());
+        TransactionReceivedEvent receivedEvent = new TransactionReceivedEvent(saved.getId(), saved.getReferenceId());
         String payload = objectMapper.writeValueAsString(receivedEvent);
-        OutboxEvent event = new OutboxEvent(saved,"TRANSACTION_RECEIVED", payload);
+        OutboxEvent event = new OutboxEvent(saved, "TRANSACTION_RECEIVED", payload);
         outboxEventRepository.save(event);
         return saved;
 
