@@ -11,8 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class TransactionProcessor {
 
-    private final TransactionRepository transactionRepository;   // com.nexus.transaction, you have it
-
+    private final TransactionRepository transactionRepository;  
     public TransactionProcessor(TransactionRepository transactionRepository){
         this.transactionRepository = transactionRepository;
     }

@@ -4,10 +4,12 @@ package com.nexus.transaction;
 import com.nexus.system.SourceSystem;
 import com.nexus.system.SourceSystemRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
 
 import java.util.Optional;
 
@@ -17,14 +19,15 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final SourceSystemRepository sourceSystemRepository;
-    private final TransactionWriter  transactionWriter;
+    private final TransactionWriter transactionWriter;
+
     public TransactionService(TransactionRepository transactionRepository,
                               SourceSystemRepository sourceSystemRepository,
                               TransactionWriter transactionWriter
-                              ){
-            this.transactionRepository = transactionRepository;
-            this.sourceSystemRepository = sourceSystemRepository;
-            this.transactionWriter = transactionWriter;
+    ) {
+        this.transactionRepository = transactionRepository;
+        this.sourceSystemRepository = sourceSystemRepository;
+        this.transactionWriter = transactionWriter;
     }
 
 
@@ -35,19 +38,18 @@ public class TransactionService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Source system not found"));
 
-        Optional<Transaction> existing = transactionRepository.findBySourceSystemAndReferenceId(sourceSystem,request.referenceId());
-        if(existing.isPresent()){
+        Optional<Transaction> existing = transactionRepository.findBySourceSystemAndReferenceId(sourceSystem, request.referenceId());
+        if (existing.isPresent()) {
             Transaction original = existing.get();
-            return replyWithOriginal(original,request);
+            return replyWithOriginal(original, request);
         }
-        Transaction transaction = new Transaction(sourceSystem,request.referenceId(),request.sourceAccount(), request.destinationAccount(),request.amount(),request.currency(),request.transactionType());
+        Transaction transaction = new Transaction(sourceSystem, request.referenceId(), request.sourceAccount(), request.destinationAccount(), request.amount(), request.currency(), request.transactionType());
 
         try {
             Transaction saved = transactionWriter.save(transaction);
 
             return new TransactionResponse(saved.getId(), saved.getStatus(), "Transaction received");
-        }
-        catch(DataIntegrityViolationException e){
+        } catch (DataIntegrityViolationException e) {
             Transaction original = transactionRepository
                     .findBySourceSystemAndReferenceId(sourceSystem, request.referenceId())
                     .orElseThrow(() -> e);
@@ -55,16 +57,26 @@ public class TransactionService {
         }
     }
 
-    private TransactionResponse replyWithOriginal(Transaction original, CreateTransactionRequest request){
-        if(!original.matches(request)){
+    private TransactionResponse replyWithOriginal(Transaction original, CreateTransactionRequest request) {
+        if (!original.matches(request)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Reference ID already used for a transaction with different details");
         }
-        return new TransactionResponse(original.getId(),original.getStatus(),"Transaction already exists");
+        return new TransactionResponse(original.getId(), original.getStatus(), "Transaction already exists");
 
     }
 
 
+    public Transaction getById(Long id) {
+        return transactionRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found"));
+
+    }
+
+    public Page<Transaction> getPage(int page, int size) {
+        Sort newestFirst = Sort.by("id").descending();
+        return transactionRepository.findAll(PageRequest.of(page, size, newestFirst));
+    }
 
 
 }

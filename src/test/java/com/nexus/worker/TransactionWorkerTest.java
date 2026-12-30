@@ -1,9 +1,11 @@
-package com.nexus.transaction;
+package com.nexus.worker;
 
 import com.nexus.bank.BankClient;
 import com.nexus.bank.BankResult;
-import com.nexus.worker.TransactionProcessor;
-import com.nexus.worker.TransactionWorker;
+import com.nexus.transaction.Transaction;
+import com.nexus.transaction.TransactionRepository;
+import com.nexus.transaction.TransactionStatus;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
@@ -32,6 +34,6 @@ class TransactionWorkerTest {
         worker.onMessage(message);
         worker.onMessage(message);
         verify(bankClient, times(1)).transfer(transaction);
-        assertEquals(TransactionStatus.COMPLETED,transaction.getStatus());
+        Assertions.assertEquals(TransactionStatus.COMPLETED,transaction.getStatus());
     }
 }
