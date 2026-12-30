@@ -35,4 +35,20 @@ public class OutboxEvent {
         this.eventType = eventType;
         this.payload = payload;
     }
+
+    public Instant getSentAt() {
+        return sentAt;
+    }
+
+    public String getPayload() {
+        return payload;
+    }
+
+    public Transaction getTransaction() {
+        return transaction;
+    }
+
+    public void markSent() {
+        sentAt = Instant.now();
+    }
 }
