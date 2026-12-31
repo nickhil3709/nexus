@@ -1,0 +1,36 @@
+<p><a routerLink="/payments">Back to payments</a></p>
+<h1>Payment #{{ id }}</h1>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }} Reload the page to try again.</p>
+}
+
+@if (payment(); as payment) {
+  <div class="card">
+    <p aria-live="polite">
+      <span class="status" [class]="payment.status">{{ payment.status }}</span>
+      @if (!isFinished(payment.status) && !errorMessage()) {
+      <span class="hint">
+  {{ polling() ? 'Checking for updates every second…' : 'Still processing. Reload the page to check again.' }}
+</span>
+      }
+    </p>
+
+    <dl>
+      <dt>Amount</dt>
+      <dd>{{ payment.amount | number: '1.2-2' }} {{ payment.currency }}</dd>
+      <dt>From account</dt>
+      <dd>{{ payment.sourceAccount }}</dd>
+      <dt>To account</dt>
+      <dd>{{ payment.destinationAccount }}</dd>
+      <dt>Type</dt>
+      <dd>{{ payment.transactionType }}</dd>
+      <dt>Reference ID</dt>
+      <dd>{{ payment.referenceId }}</dd>
+      <dt>Created</dt>
+      <dd>{{ payment.createdAt | date: 'medium' }}</dd>
+    </dl>
+  </div>
+} @else if (!errorMessage()) {
+  <p>Loading…</p>
+}

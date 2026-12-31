@@ -1,0 +1,56 @@
+<h1>New payment</h1>
+
+<form class="card" [formGroup]="form" (ngSubmit)="submit()">
+  <label for="sourceAccount">From account</label>
+  <input id="sourceAccount" formControlName="sourceAccount" autocomplete="off" />
+  @if (showError('sourceAccount')) {
+    <p class="field-error">Enter an account of at most 34 characters.</p>
+  }
+
+  <label for="destinationAccount">To account</label>
+  <input id="destinationAccount" formControlName="destinationAccount" autocomplete="off" />
+  @if (showError('destinationAccount')) {
+    <p class="field-error">Enter an account of at most 34 characters.</p>
+  }
+
+  <div class="field-row">
+    <div>
+      <label for="amount">Amount</label>
+      <input id="amount" formControlName="amount" inputmode="decimal" autocomplete="off" />
+    </div>
+    <div>
+      <label for="currency">Currency</label>
+      <select id="currency" formControlName="currency">
+        <option>INR</option>
+        <option>USD</option>
+        <option>EUR</option>
+        <option>GBP</option>
+      </select>
+    </div>
+  </div>
+  @if (showError('amount')) {
+    <p class="field-error">Enter an amount above 0, with at most 2 decimals, such as 250.50.</p>
+  }
+
+  <label for="transactionType">Type</label>
+  <select id="transactionType" formControlName="transactionType">
+    <option>NEFT</option>
+    <option>IMPS</option>
+    <option>RTGS</option>
+  </select>
+
+  <label for="referenceId">Reference ID</label>
+  <input id="referenceId" formControlName="referenceId" autocomplete="off" />
+  @if (showError('referenceId')) {
+    <p class="field-error">Enter a reference of at most 100 characters.</p>
+  }
+  <p class="hint">Must be unique for each payment. We filled one in for you.</p>
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <button type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Submitting…' : 'Submit payment' }}
+  </button>
+</form>

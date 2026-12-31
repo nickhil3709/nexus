@@ -1,0 +1,79 @@
+<div class="page-title">
+  <h1>Payments</h1>
+  <button
+    type="button"
+    class="secondary"
+    [disabled]="loading()"
+    (click)="load(result()?.page?.number ?? 0)"
+  >
+    Refresh
+  </button>
+</div>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (result(); as result) {
+  @if (result.page.totalElements === 0) {
+    <p class="card">No payments yet. <a routerLink="/payments/new">Submit the first one</a>.</p>
+  } @else {
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>From</th>
+            <th>To</th>
+            <th class="number">Amount</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of result.content; track payment.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/payments', payment.id]">#{{ payment.id }}</a>
+              </td>
+              <td>{{ payment.sourceAccount }}</td>
+              <td>{{ payment.destinationAccount }}</td>
+              <td class="number">{{ payment.amount | number: '1.2-2' }} {{ payment.currency }}</td>
+              <td>
+                <span class="status" [class]="payment.status">{{ payment.status }}</span>
+              </td>
+              <td>{{ payment.createdAt | date: 'medium' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="loading() || result.page.number === 0"
+        (click)="load(result.page.number - 1)"
+      >
+        Previous
+      </button>
+      <span>
+        Page {{ result.page.number + 1 }} of {{ result.page.totalPages }} ({{
+          result.page.totalElements
+        }}
+        payments)
+      </span>
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="loading() || result.page.number + 1 >= result.page.totalPages"
+        (click)="load(result.page.number + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+} @else if (loading()) {
+  <p>Loading…</p>
+}

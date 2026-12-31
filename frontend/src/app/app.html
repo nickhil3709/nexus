@@ -1,0 +1,19 @@
+<header class="top-bar">
+  <a class="brand" routerLink="/payments">Nexus</a>
+  <nav>
+    <a
+      routerLink="/payments"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Payments</a
+    >
+    <a routerLink="/payments/new" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >New payment</a
+    >
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
