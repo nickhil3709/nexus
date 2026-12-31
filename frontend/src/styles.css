@@ -227,3 +227,10 @@ dd {
   background: #fdecea;
   color: #8c1d18;
 }
+
+.status.RETRY_SCHEDULED {
+        background: #fdf0d0;
+        color: #6f4a00; }
+.status.DEAD_LETTERED {
+        background: #fdecea;
+        color: #8c1d18; }

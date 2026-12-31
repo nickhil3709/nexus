@@ -2,6 +2,7 @@ package com.nexus.worker;
 
 import com.nexus.bank.BankClient;
 import com.nexus.bank.BankResult;
+import com.nexus.bank.BankUnavailableException;
 import com.nexus.transaction.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,10 +40,15 @@ public class TransactionWorker {
             log.info("Skipping transaction {}, already handled", event.transactionId());
             return;
         }
+        try {
+            BankResult result = bankClient.transfer(started.get());
+            transactionProcessor.finish(event.transactionId(), result);
+            log.info("Transaction {} finished: {}", event.transactionId(), result);
+        }catch(BankUnavailableException e){
+            transactionProcessor.bankUnavailable(event.transactionId());
+            log.warn("Bank unavailable for transaction {}", event.transactionId());
+        }
 
-        BankResult result = bankClient.transfer(started.get());
-        transactionProcessor.finish(event.transactionId(), result);
-        log.info("Transaction {} finished: {}", event.transactionId(), result);
     }
 
 }

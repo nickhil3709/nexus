@@ -42,6 +42,27 @@ public class Transaction {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+
+    private static final int MAX_ATTEMPTS = 4;
+    private int failedAttempts;
+    private Instant nextRetryAt;
+
+
+    public void recordBankFailure() {
+        failedAttempts++;
+        if(failedAttempts>=MAX_ATTEMPTS){
+            changeStatus(TransactionStatus.DEAD_LETTERED);
+            return;
+        }
+        changeStatus(TransactionStatus.RETRY_SCHEDULED);
+        long seconds = 10L << (failedAttempts - 1);
+        nextRetryAt = Instant.now().plusSeconds(seconds);
+         }
+
+    public void retryNow(){
+           changeStatus(TransactionStatus.RECEIVED);
+           nextRetryAt=null;
+    }
     protected Transaction() {
 
     }
@@ -95,4 +116,6 @@ public class Transaction {
         status = next;
 
     }
+
+
 }

@@ -42,4 +42,10 @@ public class TransactionProcessor {
             transaction.changeStatus(TransactionStatus.FAILED);
         }
     }
+
+    @Transactional
+    public void bankUnavailable(Long transactionId){
+         Transaction transaction = transactionRepository.findById(transactionId).orElseThrow();
+         transaction.recordBankFailure();
+    }
 }

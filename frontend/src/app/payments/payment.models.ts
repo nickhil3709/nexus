@@ -1,7 +1,7 @@
 // These types mirror the JSON that the backend sends and receives.
 
 /** Matches the backend's TransactionStatus enum. */
-export type PaymentStatus = 'RECEIVED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+export type PaymentStatus = 'RECEIVED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'RETRY_SCHEDULED' | 'DEAD_LETTERED';
 
 /** Matches CreateTransactionRequest: the body of POST /transactions. */
 export interface CreatePaymentRequest {
@@ -46,5 +46,5 @@ export interface PaymentPage {
 
 /** True once the backend has finished with a payment and its status will not change again. */
 export function isFinished(status: PaymentStatus): boolean {
-  return status === 'COMPLETED' || status === 'FAILED';
+  return status === 'COMPLETED' || status === 'FAILED' || status == 'DEAD_LETTERED';
 }
