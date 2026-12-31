@@ -27,6 +27,13 @@ public class TransactionController {
         return transactionService.create(sourceSystemCode, request);
     }
 
+    @PostMapping("/{id}/retry")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public TransactionDetails retry(@PathVariable Long id){
+        Transaction transaction = transactionService.retry(id);
+        return TransactionDetails.from(transaction);
+    }
+
     @GetMapping("/{id}")
     public TransactionDetails getById(@PathVariable Long id) {
 

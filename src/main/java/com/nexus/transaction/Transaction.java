@@ -43,6 +43,9 @@ public class Transaction {
     private Instant createdAt;
 
 
+    private Instant processingStartedAt;
+
+
     private static final int MAX_ATTEMPTS = 4;
     private int failedAttempts;
     private Instant nextRetryAt;
@@ -115,6 +118,18 @@ public class Transaction {
         }
         status = next;
 
+        if(status==TransactionStatus.PROCESSING){
+            processingStartedAt = Instant.now();
+        }
+
+    }
+
+    public void retryManually() {
+        if(status!=TransactionStatus.DEAD_LETTERED){
+            throw new IllegalStateException("Only DEAD_LETTERED payments can be retried");
+        }
+        failedAttempts = 0;
+        retryNow();
     }
 
 

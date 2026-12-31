@@ -30,6 +30,11 @@
       <dt>Created</dt>
       <dd>{{ payment.createdAt | date: 'medium' }}</dd>
     </dl>
+    @if (payment.status === 'DEAD_LETTERED') {
+    <button type="button" (click)="retry()" [disabled]="retrying()">
+      {{ retrying() ? 'Sending…' : 'Try again' }}
+    </button>
+    }
   </div>
 } @else if (!errorMessage()) {
   <p>Loading…</p>

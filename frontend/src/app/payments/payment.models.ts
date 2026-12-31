@@ -46,5 +46,5 @@ export interface PaymentPage {
 
 /** True once the backend has finished with a payment and its status will not change again. */
 export function isFinished(status: PaymentStatus): boolean {
-  return status === 'COMPLETED' || status === 'FAILED' || status == 'DEAD_LETTERED';
+  return status === 'COMPLETED' || status === 'FAILED' || status === 'DEAD_LETTERED';
 }

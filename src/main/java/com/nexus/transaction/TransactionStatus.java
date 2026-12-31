@@ -16,7 +16,7 @@ public enum TransactionStatus {
             case FAILED -> false;
             case COMPLETED -> false;
             case RETRY_SCHEDULED -> next == RECEIVED;
-            case DEAD_LETTERED -> false;
+            case DEAD_LETTERED -> next==RECEIVED;
         };
     }
 }

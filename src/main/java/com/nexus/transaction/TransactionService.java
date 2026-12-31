@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -76,6 +77,19 @@ public class TransactionService {
     public Page<Transaction> getPage(int page, int size) {
         Sort newestFirst = Sort.by("id").descending();
         return transactionRepository.findAll(PageRequest.of(page, size, newestFirst));
+    }
+
+    @Transactional
+    public Transaction retry(Long id) {
+        Transaction transaction = transactionRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found"));
+
+        try {
+            transaction.retryManually();
+        }catch(IllegalStateException e){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
+        return transactionWriter.save(transaction);
     }
 
 

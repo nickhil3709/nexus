@@ -28,4 +28,7 @@ export class PaymentService {
   getById(id: string): Observable<Payment> {
     return this.http.get<Payment>(`${API_URL}/${encodeURIComponent(id)}`);
   }
+  retry(id: string): Observable<Payment> {
+    return this.http.post<Payment>(`${API_URL}/${encodeURIComponent(id)}/retry`, null);
+  }
 }
