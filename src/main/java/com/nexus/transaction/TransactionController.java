@@ -31,11 +31,7 @@ public class TransactionController {
     public TransactionDetails getById(@PathVariable Long id) {
 
         Transaction transaction = transactionService.getById(id);
-        return new TransactionDetails(transaction.getId(), transaction.getReferenceId(),
-                transaction.getSourceAccount(), transaction.getDestinationAccount(),
-                transaction.getAmount(), transaction.getCurrency(),
-                transaction.getTransactionType(), transaction.getStatus(),
-                transaction.getCreatedAt());
+        return TransactionDetails.from(transaction);
     }
 
     @GetMapping

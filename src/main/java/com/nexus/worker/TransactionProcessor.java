@@ -4,15 +4,18 @@ import com.nexus.bank.BankResult;
 import com.nexus.transaction.Transaction;
 import com.nexus.transaction.TransactionRepository;
 import com.nexus.transaction.TransactionStatus;
+
 import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TransactionProcessor {
 
-    private final TransactionRepository transactionRepository;  
-    public TransactionProcessor(TransactionRepository transactionRepository){
+    private final TransactionRepository transactionRepository;
+
+    public TransactionProcessor(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
     }
 
@@ -20,7 +23,7 @@ public class TransactionProcessor {
     public Optional<Transaction> start(Long transactionId) {
         Transaction transaction = transactionRepository.findById(transactionId).orElseThrow();
 
-        if(transaction.getStatus()!= TransactionStatus.RECEIVED){
+        if (transaction.getStatus() != TransactionStatus.RECEIVED) {
             return Optional.empty();
         }
 
@@ -33,10 +36,9 @@ public class TransactionProcessor {
 
         Transaction transaction = transactionRepository.findById(transactionId).orElseThrow();
 
-        if(result==BankResult.APPROVED){
+        if (result == BankResult.APPROVED) {
             transaction.changeStatus(TransactionStatus.COMPLETED);
-        }
-        else{
+        } else {
             transaction.changeStatus(TransactionStatus.FAILED);
         }
     }

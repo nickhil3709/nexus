@@ -35,16 +35,14 @@ public class TransactionWorker {
         log.info("Received transaction {}", event.transactionId());
 
         Optional<Transaction> started = transactionProcessor.start(event.transactionId());
-        if(started.isEmpty())
-
-        {
+        if (started.isEmpty()) {
             log.info("Skipping transaction {}, already handled", event.transactionId());
             return;
         }
 
         BankResult result = bankClient.transfer(started.get());
-        transactionProcessor.finish(event.transactionId(),result);
-        log.info("Transaction {} finished: {}",event.transactionId(),result);
+        transactionProcessor.finish(event.transactionId(), result);
+        log.info("Transaction {} finished: {}", event.transactionId(), result);
     }
 
 }
