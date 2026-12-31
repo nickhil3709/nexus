@@ -2,13 +2,16 @@ package com.nexus.transaction;
 
 import com.nexus.system.SourceSystem;
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.Instant;
+
 
 @Entity
 @Table(name = "transactions")
 public class Transaction {
 
+    private static final int MAX_ATTEMPTS = 4;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -46,29 +49,9 @@ public class Transaction {
     private Instant processingStartedAt;
 
 
-    private static final int MAX_ATTEMPTS = 4;
     private int failedAttempts;
     private Instant nextRetryAt;
 
-
-    public void recordBankFailure() {
-        failedAttempts++;
-        if(failedAttempts>=MAX_ATTEMPTS){
-            changeStatus(TransactionStatus.DEAD_LETTERED);
-            return;
-        }
-        changeStatus(TransactionStatus.RETRY_SCHEDULED);
-        long seconds = 10L << (failedAttempts - 1);
-        nextRetryAt = Instant.now().plusSeconds(seconds);
-         }
-
-    public void retryNow(){
-           changeStatus(TransactionStatus.RECEIVED);
-           nextRetryAt=null;
-    }
-    protected Transaction() {
-
-    }
 
     public Transaction(SourceSystem sourceSystem, String referenceId, String sourceAccount,
                        String destinationAccount, BigDecimal amount, String currency,
@@ -84,25 +67,45 @@ public class Transaction {
         this.createdAt = Instant.now();
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public SourceSystem getSourceSystem() { return sourceSystem; }
+    public SourceSystem getSourceSystem() {
+        return sourceSystem;
+    }
 
-    public String getReferenceId() { return referenceId; }
+    public String getReferenceId() {
+        return referenceId;
+    }
 
-    public String getSourceAccount() { return sourceAccount; }
+    public String getSourceAccount() {
+        return sourceAccount;
+    }
 
-    public String getDestinationAccount() { return destinationAccount; }
+    public String getDestinationAccount() {
+        return destinationAccount;
+    }
 
-    public BigDecimal getAmount() { return amount; }
+    public BigDecimal getAmount() {
+        return amount;
+    }
 
-    public String getCurrency() { return currency; }
+    public String getCurrency() {
+        return currency;
+    }
 
-    public String getTransactionType() { return transactionType; }
+    public String getTransactionType() {
+        return transactionType;
+    }
 
-    public TransactionStatus getStatus() { return status; }
+    public TransactionStatus getStatus() {
+        return status;
+    }
 
-    public Instant getCreatedAt() { return createdAt; }
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 
     public boolean matches(CreateTransactionRequest request) {
         return sourceAccount.equals(request.sourceAccount())
@@ -112,24 +115,44 @@ public class Transaction {
                 && transactionType.equals(request.transactionType());
     }
 
-    public void changeStatus(TransactionStatus next){
-        if(!status.canMoveTo(next)){
+    public void changeStatus(TransactionStatus next) {
+        if (!status.canMoveTo(next)) {
             throw new IllegalStateException("Cannot move from " + status + " to " + next);
         }
         status = next;
 
-        if(status==TransactionStatus.PROCESSING){
+        if (status == TransactionStatus.PROCESSING) {
             processingStartedAt = Instant.now();
         }
 
     }
 
     public void retryManually() {
-        if(status!=TransactionStatus.DEAD_LETTERED){
+        if (status != TransactionStatus.DEAD_LETTERED) {
             throw new IllegalStateException("Only DEAD_LETTERED payments can be retried");
         }
         failedAttempts = 0;
         retryNow();
+    }
+
+    public void recordBankFailure() {
+        failedAttempts++;
+        if (failedAttempts >= MAX_ATTEMPTS) {
+            changeStatus(TransactionStatus.DEAD_LETTERED);
+            return;
+        }
+        changeStatus(TransactionStatus.RETRY_SCHEDULED);
+        long seconds = 10L << (failedAttempts - 1);
+        nextRetryAt = Instant.now().plusSeconds(seconds);
+    }
+
+    public void retryNow() {
+        changeStatus(TransactionStatus.RECEIVED);
+        nextRetryAt = null;
+    }
+
+    protected Transaction() {
+
     }
 
 

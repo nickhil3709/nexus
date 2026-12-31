@@ -16,7 +16,7 @@ public class RetryJob {
 
     private final TransactionRepository transactionRepository;
     private final TransactionWriter transactionWriter;
-    Logger log = LoggerFactory.getLogger(RetryJob.class) ;
+    private static final Logger log = LoggerFactory.getLogger(RetryJob.class);
 
     public RetryJob(TransactionRepository transactionRepository, TransactionWriter transactionWriter) {
         this.transactionRepository = transactionRepository;
@@ -28,7 +28,7 @@ public class RetryJob {
     public void retryDue() {
 
         List<Transaction> retryTransactions = transactionRepository.findDueForRetry();
-        for(Transaction t : retryTransactions){
+        for (Transaction t : retryTransactions) {
             t.retryNow();
             transactionWriter.save(t);
         }
@@ -36,9 +36,9 @@ public class RetryJob {
 
     @Scheduled(fixedDelay = 5000)
     @Transactional
-    public void recoverStuck(){
-        List<Transaction> stuckTransactions =transactionRepository.findStuck();
-        for(Transaction t : stuckTransactions){
+    public void recoverStuck() {
+        List<Transaction> stuckTransactions = transactionRepository.findStuck();
+        for (Transaction t : stuckTransactions) {
 
             log.warn("Transaction {} was stuck in PROCESSING", t.getId());
             t.recordBankFailure();

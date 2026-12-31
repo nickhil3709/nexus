@@ -17,11 +17,11 @@ public class SimulatedBankClient implements BankClient {
     private static final Logger log = LoggerFactory.getLogger(SimulatedBankClient.class);
 
     private BankResult decide(Transaction transaction) {
-        /*
+
         if (transaction.getDestinationAccount().equals("0000000000")) {
             throw new BankUnavailableException("Bank is not responding");
         }
-         */
+
         if (transaction.getAmount().compareTo(LIMIT) > 0) {
             return BankResult.REJECTED;
         }
