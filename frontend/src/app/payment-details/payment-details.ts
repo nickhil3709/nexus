@@ -7,6 +7,7 @@ import { exhaustMap, take, takeWhile, timer } from 'rxjs';
 import { toErrorMessage } from '../payments/error-message';
 import { Payment, isFinished } from '../payments/payment.models';
 import { PaymentService } from '../payments/payment.service';
+import { AuthService } from '../auth/auth.service';
 
 const POLL_INTERVAL_MS = 1000;
 const MAX_POLLS = 60;
@@ -28,7 +29,7 @@ export class PaymentDetails {
   protected readonly polling = signal(true);
   protected readonly retrying = signal(false);
   protected readonly isFinished = isFinished;
-
+  protected readonly auth = inject(AuthService);
   constructor() {
     this.startPolling();
   }
