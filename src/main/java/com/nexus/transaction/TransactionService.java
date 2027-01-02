@@ -6,6 +6,7 @@ import com.nexus.system.SourceSystemRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -100,6 +101,12 @@ public class TransactionService {
     public List<StatusChange> getHistory(Long id) {
             getById(id);
             return statusChangeRepository.findByTransactionIdOrderById(id);
+    }
+
+
+    public Page<Transaction> getPage(int page, int size, TransactionStatus status, String search) {
+        Sort newestFirst = Sort.by("id").descending();
+        return transactionRepository.search(status, search, PageRequest.of(page, size, newestFirst));
     }
 
 

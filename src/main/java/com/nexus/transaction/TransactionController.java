@@ -46,8 +46,11 @@ public class TransactionController {
     @GetMapping
     public PagedModel<TransactionDetails> list(
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        Page<Transaction> transactions = transactionService.getPage(page, size);
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @RequestParam(required = false) TransactionStatus status,
+            @RequestParam(defaultValue = "") String search
+            ) {
+        Page<Transaction> transactions = transactionService.getPage(page, size, status, search);
         Page<TransactionDetails> details = transactions.map(TransactionDetails::from);
         return new PagedModel<>(details);
     }

@@ -160,6 +160,31 @@ button:disabled {
   cursor: default;
 }
 
+/* Search above the payment list */
+form.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto auto;
+  align-items: end;
+  gap: 12px;
+  max-width: none;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.filters label {
+  margin-top: 0;
+}
+
+.filters button {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  form.filters {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Table */
 table {
   width: 100%;

@@ -110,4 +110,25 @@ class TransactionServiceTest {
         assertEquals(13, history.size());
         assertEquals(TransactionStatus.RECEIVED, history.get(12).getStatus());
     }
+
+
+    @Test
+    @Transactional
+    void searchUsesBothFilters() {
+        String referenceId = "TEST-" + UUID.randomUUID();
+        var request = new CreateTransactionRequest(referenceId,
+                "1234567890", "9876543210", new BigDecimal("2500.00"), "INR", "NEFT");
+        service.create("MOBILE_BANKING", request);
+
+        String startOfReference = referenceId.substring(0, 20);
+
+        var received = service.getPage(0, 20, TransactionStatus.RECEIVED, startOfReference);
+        assertEquals(1, received.getTotalElements());
+
+        var received_1 = service.getPage(0, 20, TransactionStatus.COMPLETED, startOfReference);
+        assertEquals(0,received_1.getTotalElements());
+
+        var received_2 = service.getPage(0, 20, null, startOfReference);
+        assertEquals(1,received_2.getTotalElements());
+    }
 }

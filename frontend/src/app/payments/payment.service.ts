@@ -5,6 +5,7 @@ import {
   CreatePaymentRequest,
   CreatePaymentResponse,
   Payment,
+  PaymentFilter,
   PaymentPage,
   StatusChange,
 } from './payment.models';
@@ -22,8 +23,15 @@ export class PaymentService {
     });
   }
 
-  getPage(page: number, size: number): Observable<PaymentPage> {
-    return this.http.get<PaymentPage>(API_URL, { params: { page, size } });
+  getPage(page: number, size: number, filter: PaymentFilter): Observable<PaymentPage> {
+    const params: Record<string, string | number> = { page, size };
+    if (filter.status) {
+      params['status'] = filter.status;
+    }
+    if (filter.search) {
+      params['search'] = filter.search;
+    }
+    return this.http.get<PaymentPage>(API_URL, { params });
   }
 
   getById(id: string): Observable<Payment> {

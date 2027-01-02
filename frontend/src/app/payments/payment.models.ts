@@ -50,6 +50,12 @@ export interface PaymentPage {
   };
 }
 
+/** What to show in the payment list. An empty value means "no filter". */
+export interface PaymentFilter {
+  status: PaymentStatus | '';
+  search: string;
+}
+
 /** True once the backend has finished with a payment and its status will not change again. */
 export function isFinished(status: PaymentStatus): boolean {
   return status === 'COMPLETED' || status === 'FAILED' || status === 'DEAD_LETTERED';

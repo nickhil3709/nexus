@@ -2,6 +2,8 @@ package com.nexus.transaction;
 
 import com.nexus.system.SourceSystem;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -35,4 +37,15 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Transaction t WHERE t.id = :id")
     Optional<Transaction> findByIdForUpdate(Long id);
+
+
+    @Query("""
+    SELECT t FROM Transaction t
+    WHERE (:status IS NULL OR t.status = :status)
+      AND (t.referenceId LIKE concat(:search, '%')
+      OR   t.sourceAccount LIKE concat(:search,'%')
+      OR   t.destinationAccount LIKE concat(:search,'%')
+          )
+    """)
+    Page<Transaction> search(TransactionStatus status, String search, Pageable pageable);
 }
