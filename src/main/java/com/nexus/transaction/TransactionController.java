@@ -8,6 +8,8 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/v1/transactions")
@@ -48,5 +50,12 @@ public class TransactionController {
         Page<Transaction> transactions = transactionService.getPage(page, size);
         Page<TransactionDetails> details = transactions.map(TransactionDetails::from);
         return new PagedModel<>(details);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<StatusChangeDetails> history(@PathVariable Long id) {
+      return transactionService.getHistory(id).stream()
+                .map(StatusChangeDetails::from)
+                .toList();
     }
 }

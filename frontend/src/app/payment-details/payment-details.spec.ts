@@ -44,6 +44,7 @@ describe('PaymentDetails', () => {
       status,
       createdAt: '2026-12-31T04:00:00Z',
     });
+    http.expectOne(`${URL}/history`).flush([{ status, changedAt: '2026-12-31T04:00:00Z' }]);
     fixture.detectChanges();
   }
 

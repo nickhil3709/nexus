@@ -6,6 +6,7 @@ import {
   CreatePaymentResponse,
   Payment,
   PaymentPage,
+  StatusChange,
 } from './payment.models';
 
 const API_URL = 'http://localhost:8080/api/v1/transactions';
@@ -28,6 +29,11 @@ export class PaymentService {
   getById(id: string): Observable<Payment> {
     return this.http.get<Payment>(`${API_URL}/${encodeURIComponent(id)}`);
   }
+
+  getHistory(id: string): Observable<StatusChange[]> {
+    return this.http.get<StatusChange[]>(`${API_URL}/${encodeURIComponent(id)}/history`);
+  }
+
   retry(id: string): Observable<Payment> {
     return this.http.post<Payment>(`${API_URL}/${encodeURIComponent(id)}/retry`, null);
   }

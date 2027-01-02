@@ -1,6 +1,7 @@
 package com.nexus.user;
 
 import jakarta.persistence.*;
+
 import java.time.Instant;
 
 @Entity
@@ -11,10 +12,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable=false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 50)
     private String username;
 
-    @Column(nullable = false, length =100)
+    @Column(nullable = false, length = 100)
     private String passwordHash;
 
 
@@ -28,13 +29,13 @@ public class User {
     protected User() {
     }
 
-    public User(String username,String passwordHash, Role role){
+    public User(String username, String passwordHash, Role role) {
         this.username = username;
         this.passwordHash = passwordHash;
         this.role = role;
     }
 
-    public String getUserName() {
+    public String getUsername() {
         return username;
     }
 

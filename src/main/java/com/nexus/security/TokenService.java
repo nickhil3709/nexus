@@ -23,7 +23,7 @@ public class TokenService {
     public String createToken(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getUserName())
+                .subject(user.getUsername())
                 .claim("role", user.getRole().name())
                 .issuedAt(now)
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))

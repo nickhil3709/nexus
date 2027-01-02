@@ -30,6 +30,18 @@
       <dt>Created</dt>
       <dd>{{ payment.createdAt | date: 'medium' }}</dd>
     </dl>
+
+    @if (history().length > 0) {
+      <h2 style="margin-top: 28px">Status history</h2>
+      <ol>
+        @for (change of history(); track $index) {
+          <li style="margin-bottom: 8px">
+            <span class="status" [class]="change.status">{{ change.status }}</span>
+            {{ change.changedAt | date: 'd MMM, h:mm:ss a' }}
+          </li>
+        }
+      </ol>
+    }
     @if (payment.status === 'DEAD_LETTERED' && auth.isOperator()) {
     <button type="button" style="margin-top: 20px" (click)="retry()" [disabled]="retrying()">
       {{ retrying() ? 'Sending…' : 'Try again' }}

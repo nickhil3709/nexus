@@ -33,6 +33,12 @@ export interface Payment {
   createdAt: string;
 }
 
+/** Matches StatusChangeDetails: one step in a payment's history. */
+export interface StatusChange {
+  status: PaymentStatus;
+  changedAt: string;
+}
+
 /** Matches Spring's PagedModel: one page of payments. */
 export interface PaymentPage {
   content: Payment[];

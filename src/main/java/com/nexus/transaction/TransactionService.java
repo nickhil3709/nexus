@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -20,14 +21,17 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final SourceSystemRepository sourceSystemRepository;
+    private final StatusChangeRepository statusChangeRepository;
     private final TransactionWriter transactionWriter;
 
     public TransactionService(TransactionRepository transactionRepository,
                               SourceSystemRepository sourceSystemRepository,
+                              StatusChangeRepository statusChangeRepository,
                               TransactionWriter transactionWriter
     ) {
         this.transactionRepository = transactionRepository;
         this.sourceSystemRepository = sourceSystemRepository;
+        this.statusChangeRepository = statusChangeRepository;
         this.transactionWriter = transactionWriter;
     }
 
@@ -90,6 +94,12 @@ public class TransactionService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
         return transactionWriter.save(transaction);
+    }
+
+
+    public List<StatusChange> getHistory(Long id) {
+            getById(id);
+            return statusChangeRepository.findByTransactionIdOrderById(id);
     }
 
 

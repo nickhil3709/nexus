@@ -30,12 +30,12 @@ public class DemoUsers implements CommandLineRunner {
 
     private void createIfMissing(String username, Role role) {
 
-        if(userRepository.findByUsername(username).isPresent()){
-            return ;
+        if (userRepository.findByUsername(username).isPresent()) {
+            return;
         }
 
         String passwordHash = passwordEncoder.encode(password);
-        User user = new User(username,passwordHash,role);
+        User user = new User(username, passwordHash, role);
         userRepository.save(user);
     }
 }

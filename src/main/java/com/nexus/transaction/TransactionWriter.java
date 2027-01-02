@@ -27,13 +27,15 @@ public class TransactionWriter {
     @Transactional
     public Transaction save(Transaction transaction) {
 
-        Transaction saved = transactionRepository.save(transaction);
+        Transaction saved = transaction;
+        if (transaction.getId() == null) {
+            saved = transactionRepository.save(transaction);
+        }
 
         TransactionReceivedEvent receivedEvent = new TransactionReceivedEvent(saved.getId(), saved.getReferenceId());
         String payload = objectMapper.writeValueAsString(receivedEvent);
         OutboxEvent event = new OutboxEvent(saved, "TRANSACTION_RECEIVED", payload);
         outboxEventRepository.save(event);
         return saved;
-
     }
 }

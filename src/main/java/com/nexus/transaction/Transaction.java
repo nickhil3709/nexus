@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "transactions")
@@ -53,6 +55,9 @@ public class Transaction {
     private Instant nextRetryAt;
 
 
+    @OneToMany(mappedBy = "transaction", cascade = CascadeType.PERSIST)
+    private List<StatusChange> history = new ArrayList<>();
+
     public Transaction(SourceSystem sourceSystem, String referenceId, String sourceAccount,
                        String destinationAccount, BigDecimal amount, String currency,
                        String transactionType) {
@@ -65,6 +70,7 @@ public class Transaction {
         this.transactionType = transactionType;
         this.status = TransactionStatus.RECEIVED;
         this.createdAt = Instant.now();
+        history.add(new StatusChange(this, status));
     }
 
     public Long getId() {
@@ -120,11 +126,11 @@ public class Transaction {
             throw new IllegalStateException("Cannot move from " + status + " to " + next);
         }
         status = next;
+        history.add(new StatusChange(this, status));
 
         if (status == TransactionStatus.PROCESSING) {
             processingStartedAt = Instant.now();
         }
-
     }
 
     public void retryManually() {
@@ -144,11 +150,14 @@ public class Transaction {
         changeStatus(TransactionStatus.RETRY_SCHEDULED);
         long seconds = 10L << (failedAttempts - 1);
         nextRetryAt = Instant.now().plusSeconds(seconds);
+
+
     }
 
     public void retryNow() {
         changeStatus(TransactionStatus.RECEIVED);
         nextRetryAt = null;
+
     }
 
     protected Transaction() {
