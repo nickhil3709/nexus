@@ -5,9 +5,11 @@ import java.util.*;
 import java.util.concurrent.*;
 
 import com.nexus.outbox.OutboxEventRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -19,6 +21,10 @@ class TransactionServiceTest {
 
     @Autowired
     TransactionService service;
+
+    @Autowired
+    private EntityManager entityManager;
+
 
     @Autowired
     private OutboxEventRepository outboxEventRepository;
@@ -69,5 +75,39 @@ class TransactionServiceTest {
         var error = assertThrows(ResponseStatusException.class,
                 () -> service.getById(-1L));
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+    }
+
+
+
+    @Test
+    @Transactional
+    void retryIsAddedToTheHistory() {
+        var request = new CreateTransactionRequest("TEST-" + UUID.randomUUID(),
+                "1234567890", "0000000000", new BigDecimal("2500.00"), "INR", "NEFT");
+        Long id = service.create("MOBILE_BANKING", request).transactionId();
+
+        Transaction payment = service.getById(id);
+
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            payment.changeStatus(TransactionStatus.PROCESSING);
+            payment.recordBankFailure();
+            if (attempt < 4) {
+                payment.retryNow();
+            }
+        }
+
+        assertEquals(TransactionStatus.DEAD_LETTERED, payment.getStatus());
+
+
+        entityManager.flush();
+        entityManager.clear();
+
+        service.retry(id);
+        entityManager.flush();
+
+        List<StatusChange> history = service.getHistory(id);
+
+        assertEquals(13, history.size());
+        assertEquals(TransactionStatus.RECEIVED, history.get(12).getStatus());
     }
 }
